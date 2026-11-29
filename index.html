@@ -186,6 +186,11 @@
       .new-flag.inline{margin-left:0}
       .kickoff.new-kickoff{background:var(--red);color:#fff}
       .nextup-new{display:inline-block;background:var(--red);color:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:12px;letter-spacing:.14em;padding:4px 9px;border-radius:999px;text-transform:uppercase;vertical-align:middle;margin-left:8px;line-height:1.2}
+      .badge.quick-badge{color:var(--green-ink);border-color:var(--green-dark);background:var(--green);letter-spacing:.1em}
+      .quick-flag{display:inline-block;background:var(--green);color:var(--green-ink);font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:11px;letter-spacing:.14em;padding:3px 8px;border-radius:999px;text-transform:uppercase;vertical-align:middle;margin-left:8px;line-height:1.2;white-space:nowrap}
+      .quick-flag.inline{margin-left:0}
+      .kickoff.quick-kickoff{background:var(--green);color:var(--green-ink)}
+      .nextup-quick{display:inline-block;background:var(--green);color:var(--green-ink);font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:12px;letter-spacing:.14em;padding:4px 9px;border-radius:999px;text-transform:uppercase;vertical-align:middle;margin-left:8px;line-height:1.2}
       .claim-btn{flex:0 0 auto;background:linear-gradient(180deg,var(--green-light),var(--green));border:1px solid var(--green-dark);color:var(--green-ink);font-weight:800;border-radius:4px;padding:10px 15px;font-size:14.5px;min-width:96px;transform:skewX(-8deg)}
       .claim-btn>span{display:inline-block;transform:skewX(8deg)}
       .claim-btn:hover{filter:brightness(1.1)}
@@ -878,7 +883,7 @@
           value:5, sound:"toot" },
         { id:"su-invested", sec:"setup", player:"matthew", kind:"claim", title:"Enter the INvestEd $1,000 Giveaway",
           desc:"Minutes, no essay. The fastest five dollars on the board.",
-          value:5, sound:"toot" },
+          value:5, sound:"toot", quick:true },
         { id:"qz-schools", sec:"zero", player:"matthew", kind:"checklist", title:"Schools of His Youth",
           desc:"Elementary and junior high schools attended — a small detail several local scholarship forms ask for.",
           value:5, sound:"mini" },
@@ -893,19 +898,19 @@
           value:10, sound:"toot", repeatable:true },
         { id:"ss-sallie-mae", sec:"season", player:"matthew", kind:"side", title:"Sallie Mae $2,000 No-Essay Scholarship",
           desc:"$2,000 no-essay scholarship — monthly drawing. Entries do not roll over, so November needs its own entry.",
-          value:10, sound:"toot", deadline:"Mon · Nov 30, 2026", isNew:true },
+          value:10, sound:"toot", deadline:"Mon · Nov 30, 2026", isNew:true, quick:true },
         { id:"ss-appily", sec:"season", player:"matthew", kind:"side", title:"Appily $1,000 No-Essay Scholarship",
           desc:"$1,000 no-essay scholarship on Appily.",
-          value:10, sound:"toot", deadline:"Mon · Nov 30, 2026", isNew:true },
+          value:10, sound:"toot", deadline:"Mon · Nov 30, 2026", isNew:true, quick:true },
         { id:"ss-bold", sec:"season", player:"matthew", kind:"side", title:"Bold.org \u201CBe Bold\u201D $25,000 No-Essay Scholarship",
           desc:"$25,000 no-essay scholarship on Bold.org.",
-          value:10, sound:"toot", deadline:"Mon · Nov 30, 2026", isNew:true },
+          value:10, sound:"toot", deadline:"Mon · Nov 30, 2026", isNew:true, quick:true },
         { id:"ss-unigo", sec:"season", player:"matthew", kind:"side", title:"Unigo Education Matters $5,000 Scholarship",
           desc:"$5,000 scholarship — short response of 250 words or less.",
           value:10, sound:"toot", deadline:"Mon · Nov 30, 2026", isNew:true },
         { id:"ss-ninestar", sec:"season", player:"matthew", kind:"side", title:"NineStar Connect Scholarship",
           desc:"$2,000 drawing — 15 awards. Winners drawn at random, no essay. Minimum GPA 2.75.",
-          value:10, sound:"toot", deadline:"Fri · Jan 22, 2027 · 3:00 PM ET", isNew:true },
+          value:10, sound:"toot", deadline:"Fri · Jan 22, 2027 · 3:00 PM ET", isNew:true, quick:true },
         { id:"boss-cicf", sec:"season", player:"matthew", kind:"boss", title:"CICF / Hamilton County Scholarships Due",
           desc:"Central Indiana Community Foundation application — the county-wide pool, filtered to Matthew's real targets.",
           value:20, sound:"bosstoot", deadline:"Mon · Feb 1, 2027", matchup:"Matthew vs. The Feb 1 CICF Deadline", earlyBird:true },
@@ -1659,9 +1664,15 @@
       function isNewQuest(q){ return !!(q && q.isNew && !state.done[q.id]); }
       function newBadgeHTML(){ return '<span class="badge new-badge">★ NEW</span>'; }
       function newFlagHTML(){ return '<span class="new-flag">★ NEW</span>'; }
+      /* Quick marker is a static trait of the quest (no essay / light lift) —
+         unlike ★ NEW it does not disappear when the quest is claimed. */
+      function isQuickQuest(q){ return !!(q && q.quick); }
+      function quickBadgeHTML(){ return '<span class="badge quick-badge">⚡ QUICK — NO ESSAY</span>'; }
+      function quickFlagHTML(){ return '<span class="quick-flag">⚡ QUICK — NO ESSAY</span>'; }
       function questHTML(q){
         var badges = playerBadge(q.player);
         if(isNewQuest(q)) badges += newBadgeHTML();
+        if(isQuickQuest(q)) badges += quickBadgeHTML();
         if(q.kind==="boss") badges += '<span class="badge" style="color:var(--gold);border-color:#6b5207">Boss Battle</span>';
         if(q.kind==="side") badges += '<span class="badge">Side Quest</span>';
         if(q.kind==="support") badges += '<span class="badge">Support Quest</span>';
@@ -1785,8 +1796,8 @@
         return '<div class="dc-row'+(q.kind==="boss"?" boss":"")+'" id="depth-'+q.id+'">'
           + '<div class="dc-check" aria-hidden="true">✓</div>'
           + '<div class="dc-pos '+q.kind+'">'+kindTag(q)+'</div>'
-          + '<div class="dc-main"><div class="dc-title">'+q.title+(isNewQuest(q) ? newFlagHTML() : '')+'</div>'
-          + '<div class="dc-meta">'+(isNewQuest(q) ? '<span class="new-flag inline">★ NEW</span> ' : '')+'<span class="dc-mplayer own-'+q.player+'">'+playerName(q.player)+' · </span>'+(q.deadline ? '<span class="dc-mdue '+dueTier(q)+'" data-due-for="'+q.id+'">⏰ '+dueShort(q)+' · </span>' : '')+extra+'</div>'
+          + '<div class="dc-main"><div class="dc-title">'+q.title+(isNewQuest(q) ? newFlagHTML() : '')+(isQuickQuest(q) ? quickFlagHTML() : '')+'</div>'
+          + '<div class="dc-meta">'+(isNewQuest(q) ? '<span class="new-flag inline">★ NEW</span> ' : '')+(isQuickQuest(q) ? '<span class="quick-flag inline">⚡ QUICK — NO ESSAY</span> ' : '')+'<span class="dc-mplayer own-'+q.player+'">'+playerName(q.player)+' · </span>'+(q.deadline ? '<span class="dc-mdue '+dueTier(q)+'" data-due-for="'+q.id+'">⏰ '+dueShort(q)+' · </span>' : '')+extra+'</div>'
           + gate + '<div class="note-face-wrap" data-note-face-wrap="'+q.id+'">'+noteFaceHTML(q.id)+'</div></div>'
           + '<div class="dc-player own-'+q.player+'">'+playerName(q.player)+'</div>'
           + '<div class="dc-value">'+val+'</div>'
@@ -1856,7 +1867,7 @@
         var sub = '<span class="own-'+q.player+'">'+playerName(q.player)+'</span>' + (q.deadline ? ' · ⏰ <span class="'+dueTier(q)+'" data-due-for="'+q.id+'">'+dueShort(q)+'</span>' : "") + (q.repeatable ? " · per application" : "");
         return '<div class="rep-row'+(q.kind==="boss"?" boss":"")+'" id="rep-'+q.id+'">'
           + '<div class="rep-mark" aria-hidden="true">✓</div>'
-          + '<div class="rep-main"><div class="rep-title">'+q.title+(isNewQuest(q) ? newFlagHTML() : '')+'</div><div class="rep-sub">'+sub+'</div></div>'
+          + '<div class="rep-main"><div class="rep-title">'+q.title+(isNewQuest(q) ? newFlagHTML() : '')+(isQuickQuest(q) ? quickFlagHTML() : '')+'</div><div class="rep-sub">'+sub+'</div></div>'
           + '<div class="rep-owner own-'+q.player+'">'+playerName(q.player)+'</div>'
           + '<div class="rep-value">'+val+'</div>'
           + '<div class="rep-due '+(q.deadline ? dueTier(q) : '')+'"'+(q.deadline ? ' data-due-for="'+q.id+'"' : '')+'>'+(q.deadline ? dueShort(q) : "—")+'</div>'
@@ -2406,6 +2417,7 @@
         var medal = done ? "✓" : (locked ? "🔒" : (HUD_ICONS[q.id] || "🎯"));
         var tags = '<span class="kickoff">'+hudTag(q)+'</span>';
         if(isNewQuest(q)) tags += '<span class="kickoff new-kickoff">★ NEW</span>';
+        if(isQuickQuest(q)) tags += '<span class="kickoff quick-kickoff">⚡ QUICK — NO ESSAY</span>';
         if(q.deadline) tags += '<span class="kickoff">Kickoff · <span class="'+dueTier(q)+'" data-due-for="'+q.id+'">'+dueShort(q)+'</span></span>';
         if(q.earlyBird) tags += '<span class="kickoff">Early bird +$5</span>';
         if(q.facts) tags += '<span class="kickoff">'+q.facts+'</span>';
@@ -2428,7 +2440,7 @@
         }
         return '<article id="mission-'+q.id+'" class="mission'+(shownDone?" done":"")+(isBoss?" boss":"")+(locked?" locked":"")+'">'
           + '<div class="medallion'+(isBoss?" bossMedal":"")+(locked?" lockedMedal":"")+(hudPopId===q.id?" pop":"")+'" aria-hidden="true">'+medal+'</div>'
-          + '<div class="mission-main"><div class="mission-title">'+q.title+(isNewQuest(q) ? newFlagHTML() : '')+'</div>'
+          + '<div class="mission-main"><div class="mission-title">'+q.title+(isNewQuest(q) ? newFlagHTML() : '')+(isQuickQuest(q) ? quickFlagHTML() : '')+'</div>'
           + '<div class="mission-sub"><span class="rewardBig">'+hudRewardText(q, done)+'</span>'+tags+'</div>'
           + noteFaceHTML(q.id)
           + '<button type="button" class="hud-details-btn" data-hud-details="'+q.id+'" aria-expanded="'+(open?"true":"false")+'">Details '+(open?"▴":"▾")+'</button>'
@@ -2561,12 +2573,14 @@
         } else {
           btn.style.display = "";
           if(nuBtn) nuBtn.style.display = "";
-          if(isNewQuest(nx)){ title.innerHTML = ''; title.textContent = nx.title; var nf = document.createElement("span"); nf.className = "nextup-new"; nf.textContent = "★ NEW"; title.appendChild(nf); } else { title.textContent = nx.title; }
+          title.textContent = nx.title;
+          if(isNewQuest(nx)){ var nf = document.createElement("span"); nf.className = "nextup-new"; nf.textContent = "★ NEW"; title.appendChild(nf); }
+          if(isQuickQuest(nx)){ var qf = document.createElement("span"); qf.className = "nextup-quick"; qf.textContent = "⚡ QUICK — NO ESSAY"; title.appendChild(qf); }
           desc.textContent = nx.desc;
           rew.textContent = nx.player==="jeff" ? "Banks +$5"
             : (nx.kind==="boss" && state.bank>0 ? "$"+nx.value+" + $"+state.bank+" bank = $"+(nx.value+state.bank)
             : (nx.repeatable ? "+$10" : (nx.value>0 ? "+$"+nx.value : "Unlocks the season")));
-          tag.innerHTML = hudTag(nx) + (isNewQuest(nx) ? ' · ★ NEW' : '') + (nx.deadline ? ' · <span class="'+dueTier(nx)+'" data-due-for="'+nx.id+'">'+dueShort(nx)+'</span>' : '');
+          tag.innerHTML = hudTag(nx) + (isNewQuest(nx) ? ' · ★ NEW' : '') + (isQuickQuest(nx) ? ' · ⚡ QUICK — NO ESSAY' : '') + (nx.deadline ? ' · <span class="'+dueTier(nx)+'" data-due-for="'+nx.id+'">'+dueShort(nx)+'</span>' : '');
           if(nuNote) nuNote.innerHTML = noteFaceHTML(nx.id);
           btn.textContent = nx.repeatable ? "Claim +$10" : "Claim";
           if(nuDetails){
