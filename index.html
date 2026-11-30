@@ -60,7 +60,7 @@
         position:sticky;top:0;z-index:50;
         background:rgba(4,9,18,.97);backdrop-filter:blur(8px);
       }
-      header.gamebar::after{content:"";display:block;height:3px;background:linear-gradient(90deg,var(--cyan) 0 58%,var(--red) 58% 74%,rgba(62,198,255,.15) 74% 100%)}
+      header.gamebar::after{content:"";display:block;height:3px;background:var(--cyan)}
       .gamebar-inner{max-width:1060px;margin:0 auto;padding:10px 16px 0}
       .gamebar-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
       .wordmark{font-family:"Oswald",sans-serif;font-style:italic;font-weight:700;letter-spacing:.01em;line-height:.95;text-transform:uppercase;font-size:clamp(26px,5vw,38px)}
@@ -1797,7 +1797,7 @@
           + '<div class="dc-check" aria-hidden="true">✓</div>'
           + '<div class="dc-pos '+q.kind+'">'+kindTag(q)+'</div>'
           + '<div class="dc-main"><div class="dc-title">'+q.title+(isNewQuest(q) ? newFlagHTML() : '')+(isQuickQuest(q) ? quickFlagHTML() : '')+'</div>'
-          + '<div class="dc-meta">'+(isNewQuest(q) ? '<span class="new-flag inline">★ NEW</span> ' : '')+(isQuickQuest(q) ? '<span class="quick-flag inline">⚡ QUICK — NO ESSAY</span> ' : '')+'<span class="dc-mplayer own-'+q.player+'">'+playerName(q.player)+' · </span>'+(q.deadline ? '<span class="dc-mdue '+dueTier(q)+'" data-due-for="'+q.id+'">⏰ '+dueShort(q)+' · </span>' : '')+extra+'</div>'
+          + '<div class="dc-meta">'+'<span class="dc-mplayer own-'+q.player+'">'+playerName(q.player)+' · </span>'+(q.deadline ? '<span class="dc-mdue '+dueTier(q)+'" data-due-for="'+q.id+'">⏰ '+dueShort(q)+' · </span>' : '')+extra+'</div>'
           + gate + '<div class="note-face-wrap" data-note-face-wrap="'+q.id+'">'+noteFaceHTML(q.id)+'</div></div>'
           + '<div class="dc-player own-'+q.player+'">'+playerName(q.player)+'</div>'
           + '<div class="dc-value">'+val+'</div>'
@@ -2416,8 +2416,6 @@
         var isBoss = q.kind==="boss";
         var medal = done ? "✓" : (locked ? "🔒" : (HUD_ICONS[q.id] || "🎯"));
         var tags = '<span class="kickoff">'+hudTag(q)+'</span>';
-        if(isNewQuest(q)) tags += '<span class="kickoff new-kickoff">★ NEW</span>';
-        if(isQuickQuest(q)) tags += '<span class="kickoff quick-kickoff">⚡ QUICK — NO ESSAY</span>';
         if(q.deadline) tags += '<span class="kickoff">Kickoff · <span class="'+dueTier(q)+'" data-due-for="'+q.id+'">'+dueShort(q)+'</span></span>';
         if(q.earlyBird) tags += '<span class="kickoff">Early bird +$5</span>';
         if(q.facts) tags += '<span class="kickoff">'+q.facts+'</span>';
@@ -2580,7 +2578,7 @@
           rew.textContent = nx.player==="jeff" ? "Banks +$5"
             : (nx.kind==="boss" && state.bank>0 ? "$"+nx.value+" + $"+state.bank+" bank = $"+(nx.value+state.bank)
             : (nx.repeatable ? "+$10" : (nx.value>0 ? "+$"+nx.value : "Unlocks the season")));
-          tag.innerHTML = hudTag(nx) + (isNewQuest(nx) ? ' · ★ NEW' : '') + (isQuickQuest(nx) ? ' · ⚡ QUICK — NO ESSAY' : '') + (nx.deadline ? ' · <span class="'+dueTier(nx)+'" data-due-for="'+nx.id+'">'+dueShort(nx)+'</span>' : '');
+          tag.innerHTML = hudTag(nx) + (nx.deadline ? ' · <span class="'+dueTier(nx)+'" data-due-for="'+nx.id+'">'+dueShort(nx)+'</span>' : '');
           if(nuNote) nuNote.innerHTML = noteFaceHTML(nx.id);
           btn.textContent = nx.repeatable ? "Claim +$10" : "Claim";
           if(nuDetails){
