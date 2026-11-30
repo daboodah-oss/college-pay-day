@@ -2467,7 +2467,14 @@
           + noteSectionHTML("jackpot")
           + '</div></div></article>';
       }
-      /* NEXT UP follows the board's layers, not raw deadline order.
+      /* NEXT UP deadline crunch: an open quest whose deadline is overdue
+         or due within the next 7 days (viewer-local date, same whole-day
+         math as the urgency colors in dueTierForTime) jumps ahead of
+         everything else — dateless quests and the usual layer order
+         included. Inside the urgent group, soonest deadline first, with
+         quests sharing a deadline resolved by quest-list order. When no
+         open quest is in the urgent window, NEXT UP falls back to the
+         board's layers, not raw deadline order.
          Dad runs on a fixed work order first: the contributor account comes
          first (the FAFSA can't be signed without it), then the Lilly
          detective, then the FAFSA parent section. Matthew runs on the
@@ -2490,12 +2497,30 @@
         matthew: ["qz-admission", "su-oneiu", "qz-activities", "ss-essay", "boss-iu"]
       };
       var HUD_LAYER = { zero:0, setup:1, season:2 };
+      function hudDaysUntil(q){
+        var t = hudDeadlineTime(q);
+        if(t===null) return null;
+        var now = new Date();
+        var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        return Math.round((t - todayStart)/86400000);
+      }
+      function hudIsUrgent(q){
+        var d = hudDaysUntil(q);
+        return d !== null && d <= 7;
+      }
       function hudNextUp(){
         var key = hudPlayerKey();
         var list = QUESTS.filter(function(q){ return q.player===key && !state.done[q.id] && !hudIsLocked(q); });
         var regular = list.filter(function(q){ return !q.repeatable; });
         var pool = regular.length ? regular : list;
         pool.sort(function(a,b){
+          var ua = hudIsUrgent(a), ub = hudIsUrgent(b);
+          if(ua !== ub) return ua ? -1 : 1;
+          if(ua && ub){
+            var uta = hudDeadlineTime(a), utb = hudDeadlineTime(b);
+            if(uta !== utb) return uta - utb;
+            return QUESTS.indexOf(a) - QUESTS.indexOf(b);
+          }
           var order = HUD_NEXT_UP_ORDER[key];
           if(order){
             var ra = order.indexOf(a.id), rb = order.indexOf(b.id);
