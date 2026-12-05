@@ -219,6 +219,7 @@
       .qdetails-body{margin-top:6px;background:#060d18;border:1px solid var(--line-soft);border-radius:6px;padding:10px 12px}
       .qdetails-body p{margin:0;color:#cfddf2;font-size:14px;line-height:1.5}
       .qdetails-body p strong{color:var(--ink)}
+      .qdetails-body .quest-source, .hud-details .quest-source{color:var(--muted);font-size:13px;line-height:1.5;margin:8px 0 0}
       .done-when{margin-top:10px;background:#0e2a44;border:1px solid #2b5a86;border-radius:6px;padding:9px 11px;font-size:14px;line-height:1.5;color:#eaf4ff}
       .done-when-label{display:inline;font-weight:800;letter-spacing:.04em;color:var(--cyan);white-space:nowrap}
       .quest.boss .done-when, .rep-row.boss .done-when{background:#241b00;border-color:#6b5207}
@@ -911,6 +912,9 @@
         { id:"ss-ninestar", sec:"season", player:"matthew", kind:"side", title:"NineStar Connect Scholarship",
           desc:"$2,000 drawing — 15 awards. Winners drawn at random, no essay. Minimum GPA 2.75.",
           value:10, sound:"toot", deadline:"Fri · Jan 22, 2027 · 3:00 PM ET", isNew:true, quick:true },
+        { id:"ss-luddy-housing", sec:"season", player:"matthew", kind:"side", title:"IUIN-Luddy On-Campus Housing Scholarship",
+          desc:"$4,000 for Luddy students living on campus. It sits at the top of his AcademicWorks recommended opportunities; applying is its own step inside the portal, with supplemental questions only visible there. Reuses the general application answers.",
+          value:10, sound:"toot", deadline:"Mon · Feb 1, 2027", isNew:true },
         { id:"boss-cicf", sec:"season", player:"matthew", kind:"boss", title:"CICF / Hamilton County Scholarships Due",
           desc:"Central Indiana Community Foundation application — the county-wide pool, filtered to Matthew's real targets.",
           value:20, sound:"bosstoot", deadline:"Mon · Feb 1, 2027", matchup:"Matthew vs. The Feb 1 CICF Deadline", earlyBird:true },
@@ -932,7 +936,19 @@
           value:5, sound:"mini", deadline:"Thu · Mar 4, 2027 · letters due" },
         { id:"qz-nomination", sec:"zero", player:"matthew", kind:"checklist", title:"Ask the Counselor About the Nomination",
           desc:"Was Matthew nominated by his HSE counselor for the Lilly Endowment Community Scholarship? That window was counselor-nomination only — one question settles it.",
-          value:5, sound:"mini" }
+          value:5, sound:"mini" },
+        { id:"qz-answers", sec:"zero", player:"matthew", kind:"checklist", title:"The Answer Scrolls",
+          desc:"The answers Matthew submitted on his IU Scholarships general application, from AcademicWorks (One.IU → IU Scholarships → My Applications). Both Feb 1 applications reuse them word for word, and they exist nowhere else.",
+          value:5, sound:"mini" },
+        { id:"su-cicf-account", sec:"setup", player:"matthew", kind:"claim", title:"Create Your CICF Portal Account",
+          desc:"The CICF Collaborative Application (50+ funds, one free application) needs an account on the CICF portal, and only the student can create it.",
+          value:5, sound:"toot" },
+        { id:"su-cicf-transcript", sec:"setup", player:"matthew", kind:"claim", title:"Transcript Copy for CICF",
+          desc:"CICF asks for a digital copy of the transcript itself, not just the numbers.",
+          value:5, sound:"toot" },
+        { id:"su-cicf-references", sec:"setup", player:"matthew", kind:"claim", title:"Line Up Two CICF References",
+          desc:"CICF asks for contact information for two references.",
+          value:5, sound:"toot" }
       ];
 
       /* ================= PER-QUEST DETAILS (how-to + follow links) ================= */
@@ -977,6 +993,10 @@
           more:"",
           links:[]
         },
+        "qz-answers": {
+          more:"Open One.IU → IU Scholarships → My Applications to find the submitted general application and the answers on it. Both Feb 1 applications reuse them word for word.",
+          links:[{href:"https://one.iu.edu", label:"one.iu.edu"}]
+        },
         "su-studentaid": {
           more:"Use a personal email, not the school email.",
           links:[{href:"https://studentaid.gov", label:"studentaid.gov"}]
@@ -1017,6 +1037,22 @@
           more:"15 scholarships of $2,000, drawn at random — no essay. Minimum cumulative GPA 2.75; Matthew\u2019s 3.448 clears it. For a graduating senior living in a NineStar customer household.",
           links:[{href:"https://www.ninestarconnect.com/scholarship", label:"ninestarconnect.com/scholarship"}]
         },
+        "ss-luddy-housing": {
+          more:"Apply inside AcademicWorks — it sits at the top of the recommended opportunities list. Applying is its own step inside the portal, and the supplemental questions are only visible there. It reuses the general application answers.",
+          links:[{href:"https://one.iu.edu", label:"one.iu.edu"},{href:"https://indianapolis.iu.edu/cost-aid/scholarships/", label:"IU Indianapolis scholarships"}]
+        },
+        "su-cicf-account": {
+          more:"Only the student can create the CICF portal account. It is the account the CICF Collaborative Application (50+ funds, one free application) is submitted through.",
+          links:[{href:"https://www.cicf.org/scholarships", label:"cicf.org/scholarships"}]
+        },
+        "su-cicf-transcript": {
+          more:"CICF asks for a digital copy of the transcript itself — a PDF or clear scan/photo of the document — not just the GPA and scores written out.",
+          links:[]
+        },
+        "su-cicf-references": {
+          more:"Choose two references, ask them, and once they agree, record their contact information in this quest\u2019s note so it is ready to type into the CICF application.",
+          links:[]
+        },
         "boss-iu": {
           more:"Submit the IU Scholarships application through One.IU. Early-bird bonus: submit 7+ days early for +$5.",
           links:[{href:"https://one.iu.edu", label:"one.iu.edu"},{href:"https://indianapolis.iu.edu/cost-aid/scholarships/", label:"IU Indianapolis scholarships"}]
@@ -1053,6 +1089,11 @@
         "qz-admission": "both facts are known: (1) whether admission is direct to Computer Science / Luddy or through University College, and (2) whether the IU username / passphrase has been created.",
         "qz-recommenders": "one teacher and one non-relative have both been asked AND have agreed, AND both of their letters have been submitted by Mar 4, 2027. People he has not asked, or letters not yet in, do not count.",
         "qz-csflavor": "Matthew states one choice: software, cybersecurity, AI, data science, another named area, or \u201Cundecided.\u201D",
+        "qz-answers": "the submitted answers are shared with Dad (screenshots or copied text) and Dad confirms they are the submitted ones.",
+        "ss-luddy-housing": "the portal shows the housing scholarship application Submitted.",
+        "su-cicf-account": "the account exists and Matthew can sign in to the CICF portal.",
+        "su-cicf-transcript": "a digital transcript copy is saved and shared with Dad.",
+        "su-cicf-references": "two references are chosen, asked, and have agreed, and their contact info is recorded in this quest\u2019s note.",
         "su-studentaid": "the student account is created and Matthew can successfully sign in using his personal email. A verification still pending is not done.",
         "su-oneiu": "Matthew can sign in to One.IU and open the IU Scholarships application. This is access setup only — submitting the scholarship application belongs to the IU boss battles.",
         "su-invested": "the entry form has been submitted and Matthew sees a confirmation screen, message, or email. Opening the entry page is not done.",
@@ -1070,10 +1111,28 @@
         "boss-iugen": "One.IU shows the general scholarships application as Submitted by Feb 15, 2027.",
         "boss-hsef": "the portal shows the complete Uniform Application as Submitted by Mar 4, 2027 at 11:59 PM AND both recommendation letters as received by the same deadline. A submitted application with a missing letter is not done."
       };
+      var QUEST_SOURCES = {
+        "qz-answers": "Source: Matthew's own submitted application in the IU Scholarships portal (AcademicWorks), submitted Nov 15, 2026.",
+        "ss-luddy-housing": "Source: AcademicWorks recommended opportunities list, seen Nov 15, 2026.",
+        "su-cicf-account": "Source: CICF Collaborative Application requirements (Central Indiana Community Foundation) — application window Nov 2, 2026 to Feb 1, 2027.",
+        "su-cicf-transcript": "Source: CICF Collaborative Application requirements (Central Indiana Community Foundation).",
+        "su-cicf-references": "Source: CICF Collaborative Application requirements (Central Indiana Community Foundation).",
+        "ss-sallie-mae": "Source: HSE College & Careers scholarship list, Nov 19, 2026; entry page is Sallie Mae's own site (link in this quest's note).",
+        "ss-appily": "Source: HSE College & Careers scholarship list, Nov 19, 2026; entry page is Appily's own site (link in this quest's note).",
+        "ss-bold": "Source: HSE College & Careers scholarship list, Nov 19, 2026; entry page is Bold.org's own site (link in this quest's note).",
+        "ss-unigo": "Source: HSE College & Careers scholarship list, Nov 19, 2026; entry page is Unigo's own site (link in this quest's note).",
+        "ss-ninestar": "Source: NineStar Connect email to the family, Nov 17, 2026 — apply at ninestarconnect.com/scholarship.",
+        "boss-iu": "Source: IU Indianapolis Scholarships (AcademicWorks) — priority deadline Nov 15, 2026.",
+        "boss-cicf": "Source: CICF (Central Indiana Community Foundation) Collaborative Application — window Nov 2, 2026 to Feb 1, 2027.",
+        "boss-iugen": "Source: IU Indianapolis 'Apply for Scholarships' page — general application deadline Feb 15, 2027.",
+        "boss-hsef": "Source: Hamilton Southeastern Education Foundation (HSEF) — applications due Mar 4, 2027.",
+        "boss-fafsa": "Source: StudentAid.gov — Indiana FAFSA deadline Apr 15, 2027."
+      };
       QUESTS.forEach(function(q){
         var d = QUEST_DETAILS[q.id];
         if(d){ q.more = d.more; q.links = d.links; q.noLinkNote = d.noLinkNote || ""; }
         if(DONE_WHEN[q.id]) q.doneWhen = DONE_WHEN[q.id];
+        if(QUEST_SOURCES[q.id]) q.source = QUEST_SOURCES[q.id];
       });
       function detailsHTML(q, compact){
         if(!q.more && !q.doneWhen) return "";
@@ -1086,8 +1145,9 @@
         } else if(q.noLinkNote){
           linksHtml = '<div class="detail-nolink">'+q.noLinkNote+'</div>';
         }
+        var sourceHtml = q.source ? '<p class="quest-source">'+q.source+'</p>' : "";
         return '<details class="qdetails'+(compact ? " compact" : "")+'"><summary>Details <span class="chev" aria-hidden="true">▸</span></summary>'
-          + '<div class="qdetails-body">'+(q.more ? '<p>'+q.more+'</p>' : '')+doneHtml+linksHtml+noteSectionHTML(q.id)+'</div></details>';
+          + '<div class="qdetails-body">'+(q.more ? '<p>'+q.more+'</p>' : '')+doneHtml+linksHtml+sourceHtml+noteSectionHTML(q.id)+'</div></details>';
       }
 
       /* ================= STATE (saved on this device / browser) ================= */
@@ -1781,8 +1841,9 @@
         } else if(q.noLinkNote){ linksHtml = '<div class="detail-nolink">'+q.noLinkNote+'</div>'; }
         var moreHtml = q.more ? '<p>'+colorizeDates(q.more, q)+'</p>' : (q.desc ? '<p>'+colorizeDates(q.desc, q)+'</p>' : "");
         var repeatHtml = q.repeatable ? '<div class="dc-repeat-note" data-dc-repeat="'+q.id+'"></div>' : "";
+        var sourceHtml = q.source ? '<p class="quest-source">'+q.source+'</p>' : "";
         return '<details class="qdetails dc-details"><summary>Details <span class="chev" aria-hidden="true">▸</span></summary>'
-          + '<div class="qdetails-body roster-details-body">'+doneHtml+moreHtml+linksHtml+repeatHtml+noteSectionHTML(q.id)+'</div></details>';
+          + '<div class="qdetails-body roster-details-body">'+doneHtml+moreHtml+linksHtml+sourceHtml+repeatHtml+noteSectionHTML(q.id)+'</div></details>';
       }
       function depthHTML(q){
         var extra = "";
@@ -2351,6 +2412,8 @@
         "qz-recommenders":"✉️", "qz-csflavor":"💻", "su-studentaid":"🎓", "su-oneiu":"🔑",
         "su-invested":"🎟️", "ss-essay":"✍️", "ss-individual":"↻",
         "ss-sallie-mae":"🎲", "ss-appily":"📱", "ss-bold":"🔥", "ss-unigo":"🎓", "ss-ninestar":"⭐",
+        "qz-answers":"📜", "ss-luddy-housing":"🏠",
+        "su-cicf-account":"🪪", "su-cicf-transcript":"📄", "su-cicf-references":"👥",
         "boss-iu":"🏟️", "boss-fafsa":"🏟️", "jeff-fafsa":"✍️",
         "boss-cicf":"🏟️", "boss-iugen":"🏟️", "boss-hsef":"🏟️"
       };
@@ -2406,6 +2469,7 @@
         if(q.more) html += '<p>'+colorizeDates(q.more, q)+'</p>';
         else if(q.desc) html += '<p>'+colorizeDates(q.desc, q)+'</p>';
         html += hudLinksHTML(q);
+        if(q.source) html += '<p class="quest-source">'+q.source+'</p>';
         html += noteSectionHTML(q.id);
         return html;
       }
