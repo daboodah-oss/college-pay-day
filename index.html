@@ -613,6 +613,27 @@
       .own-jeff{color:var(--gold)}
       .own-lisa{color:var(--pink)}
       .own-matthew{color:var(--cyan)}
+      /* ---------- quest date lines (Due / Target) + completed dimming ---------- */
+      .date-lines{margin-top:7px;display:flex;flex-direction:column;gap:2px}
+      .date-line{font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.35}
+      .date-ongoing{color:var(--muted);font-weight:700;font-size:13.5px}
+      .date-cell-line{display:block}
+      .nextup-dates{margin-top:8px}
+      .nextup-dates:empty{display:none}
+      .nextup-dates .date-lines{margin-top:0}
+      .nextup-dates .date-line{font-size:14.5px;color:#cfddf2}
+      .mission.done .mission-title{color:#93a9c4}
+      .mission.done .rewardBig{color:#b08d3e}
+      .mission.done .kickoff,.mission.done .note-block,.mission.done .hud-details-btn{opacity:.72}
+      .rep-row.done{opacity:.6}
+      .dc-group-completed .dc-row{opacity:.68}
+      .dc-completed-head{width:100%;cursor:pointer;text-align:left;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit}
+      .dc-completed-head:hover .dc-group-name{color:#fff}
+      .dc-completed-chev{margin-left:auto;color:var(--muted);font-size:13px;font-family:"Barlow",sans-serif;font-style:normal;letter-spacing:0;text-transform:none}
+      @media print{
+        .rep-row.done{opacity:1}
+        .dc-group-completed .dc-row{opacity:1}
+      }
       @media print{
         .due-30,.due-14,.due-7,.due-now,.due-done,.own-jeff,.own-lisa,.own-matthew{color:#333 !important;font-weight:inherit}
       }
@@ -685,6 +706,7 @@
         <label id="nextupLabel">Your Next Mission</label>
         <h3 id="nextupTitle">—</h3>
         <p id="nextupDesc"></p>
+        <div id="nextupDates" class="nextup-dates"></div>
         <div id="nextupNote" class="nextup-note-face"></div>
         <div class="nextup-row"><span class="reward" id="nextupReward">—</span><span class="kickoff" id="nextupTag"></span><button type="button" id="nextupBtn">Claim</button></div>
         <div class="nextup-details-wrap">
@@ -869,7 +891,7 @@
           value:5, sound:"mini" },
         { id:"ss-essay", sec:"season", player:"matthew", kind:"side", title:"Personal Statement Draft",
           desc:"A full draft of the personal statement / main essay. Done beats perfect — either Mom or Dad can proofread it before each boss submission.",
-          value:10, sound:"toot" },
+          value:10, sound:"toot", deadline:"Mon · Feb 1, 2027", target:"Fri · Jan 15, 2027" },
         { id:"boss-iu", sec:"season", player:"matthew", kind:"boss", title:"IU Indianapolis Scholarships — Priority Deadline",
           desc:"The big universal application.",
           value:25, sound:"bosstoot", deadline:"Sun · Nov 15, 2026", matchup:"Matthew vs. The Nov 15 Priority Deadline", earlyBird:true },
@@ -881,19 +903,19 @@
           value:0, sound:"whistle" },
         { id:"su-studentaid", sec:"setup", player:"matthew", kind:"claim", title:"Create StudentAid.gov Account",
           desc:"Matthew's own account, on his personal email — not the school one. Every federal step this season runs through it.",
-          value:5, sound:"toot" },
+          value:5, sound:"toot", target:"Fri · Jan 8, 2027" },
         { id:"su-invested", sec:"setup", player:"matthew", kind:"claim", title:"Enter the INvestEd $1,000 Giveaway",
           desc:"Minutes, no essay. The fastest five dollars on the board.",
-          value:5, sound:"toot", quick:true },
+          value:5, sound:"toot", quick:true, target:"Fri · Jan 29, 2027" },
         { id:"qz-schools", sec:"zero", player:"matthew", kind:"checklist", title:"Schools of His Youth",
           desc:"Elementary and junior high schools attended — a small detail several local scholarship forms ask for.",
-          value:5, sound:"mini" },
+          value:5, sound:"mini", target:"Fri · Jan 29, 2027" },
         { id:"qz-scores", sec:"zero", player:"matthew", kind:"checklist", title:"Test Scores Relic",
           desc:"ACT / SAT scores, dates, and where the score reports live, gathered in one place.",
-          value:5, sound:"mini" },
+          value:5, sound:"mini", target:"Fri · Dec 18, 2026" },
         { id:"qz-csflavor", sec:"zero", player:"matthew", kind:"checklist", title:"Pick a CS Flavor",
           desc:"Software, cybersecurity, AI, data science — or honestly undecided. Any answer counts; it steers which scholarships fit.",
-          value:5, sound:"mini" },
+          value:5, sound:"mini", target:"Fri · Jan 15, 2027" },
         { id:"ss-individual", sec:"season", player:"matthew", kind:"side", title:"Individual Scholarship Application",
           desc:"Each additional individual scholarship application beyond the big universal ones pays $10. Claim once per application submitted.",
           value:10, sound:"toot", repeatable:true },
@@ -926,29 +948,29 @@
           value:20, sound:"bosstoot", deadline:"Thu · Mar 4, 2027 · 11:59 PM", matchup:"Matthew vs. The Mar 4 HSEF Deadline", earlyBird:true },
         { id:"boss-fafsa", sec:"season", player:"matthew", kind:"boss", title:"FAFSA — Student Section (Co-op Boss)",
           desc:"Matthew's student section, done and submitted-ready. This boss only clears when Dad's parent section is also signed — nothing submits without it.",
-          value:10, sound:"bosstoot", deadline:"Thu · Apr 15, 2027 · Indiana priority", matchup:"Team Bandera vs. The FAFSA", gate:"jeff-fafsa",
+          value:10, sound:"bosstoot", deadline:"Thu · Apr 15, 2027 · Indiana priority", target:"Fri · Jan 15, 2027", matchup:"Team Bandera vs. The FAFSA", gate:"jeff-fafsa",
           facts:"Dependent student · Family size 4 · 1 in college · List IU Indianapolis" },
         { id:"jeff-fafsa", sec:"season", player:"jeff", kind:"support", title:"FAFSA Parent Section + Sign",
           desc:"Dad's linked co-op quest: parent section, IRS consent, and signature. Clearing this unlocks the FAFSA boss for Matthew — and banks the usual +$5 party bonus.",
-          value:0, sound:"horn", deadline:"Thu · Apr 15, 2027 · Indiana priority" },
+          value:0, sound:"horn", deadline:"Thu · Apr 15, 2027 · Indiana priority", target:"Fri · Jan 15, 2027" },
         { id:"qz-recommenders", sec:"zero", player:"matthew", kind:"checklist", title:"Name Two Recommenders",
           desc:"Pick the two people who'll write recommendation letters — and ask them early, well before the March crunch.",
-          value:5, sound:"mini", deadline:"Thu · Mar 4, 2027 · letters due" },
+          value:5, sound:"mini", deadline:"Thu · Mar 4, 2027 · letters due", target:"Fri · Jan 29, 2027" },
         { id:"qz-nomination", sec:"zero", player:"matthew", kind:"checklist", title:"Ask the Counselor About the Nomination",
           desc:"Was Matthew nominated by his HSE counselor for the Lilly Endowment Community Scholarship? That window was counselor-nomination only — one question settles it.",
-          value:5, sound:"mini" },
+          value:5, sound:"mini", target:"Fri · Dec 18, 2026" },
         { id:"qz-answers", sec:"zero", player:"matthew", kind:"checklist", title:"The Answer Scrolls",
           desc:"The answers Matthew submitted on his IU Scholarships general application, from AcademicWorks (One.IU → IU Scholarships → My Applications). Both Feb 1 applications reuse them word for word, and they exist nowhere else.",
-          value:5, sound:"mini" },
+          value:5, sound:"mini", target:"Fri · Jan 8, 2027" },
         { id:"su-cicf-account", sec:"setup", player:"matthew", kind:"claim", title:"Create Your CICF Portal Account",
           desc:"The CICF Collaborative Application (50+ funds, one free application) needs an account on the CICF portal, and only the student can create it.",
-          value:5, sound:"toot" },
+          value:5, sound:"toot", target:"Fri · Jan 8, 2027" },
         { id:"su-cicf-transcript", sec:"setup", player:"matthew", kind:"claim", title:"Transcript Copy for CICF",
           desc:"CICF asks for a digital copy of the transcript itself, not just the numbers.",
-          value:5, sound:"toot" },
+          value:5, sound:"toot", target:"Fri · Jan 15, 2027" },
         { id:"su-cicf-references", sec:"setup", player:"matthew", kind:"claim", title:"Line Up Two CICF References",
           desc:"CICF asks for contact information for two references.",
-          value:5, sound:"toot" }
+          value:5, sound:"toot", target:"Fri · Jan 15, 2027" }
       ];
 
       /* ================= PER-QUEST DETAILS (how-to + follow links) ================= */
@@ -1739,7 +1761,9 @@
         if(q.value>0) badges += '<span class="badge money">$'+q.value+' · Cash or Xbox</span>';
         if(q.kind==="support" && q.player==="jeff") badges += '<span class="badge bonus">Clears → +$5 Party Bonus Bank</span>';
         if(q.kind==="support" && q.player==="lisa") badges += '<span class="badge bonus">Unlocks the season</span>';
-        if(q.deadline) badges += '<span class="badge deadline">⏰ '+q.deadline+'</span>';
+        if(q.deadline) badges += '<span class="badge deadline">⏰ Due: '+q.deadline+'</span>';
+        if(q.target) badges += '<span class="badge deadline">🎯 Target: '+q.target+'</span>';
+        if(q.repeatable) badges += '<span class="badge">Ongoing — no deadline</span>';
         if(q.earlyBird) badges += '<span class="badge bonus">Early bird: in 7+ days early → +$5</span>';
         if(q.facts) badges += '<span class="badge">'+q.facts+'</span>';
         var top = q.matchup ? '<div class="matchup">'+q.matchup.replace(" vs. "," <span>vs.</span> ")+'</div>' : "";
@@ -1780,6 +1804,56 @@
       function dueShort(q){
         if(!q.deadline) return "";
         return q.deadline.split("·").slice(1).join("·").trim();
+      }
+      function dateShortStr(s){
+        if(!s) return "";
+        return s.split("·").slice(1).join("·").trim();
+      }
+      /* Parse a "Fri · Jan 15, 2027"-style field (deadline or target) to a
+         local-midnight timestamp; null when the field is absent/unparseable. */
+      function parseDateString(s){
+        if(!s || typeof s !== "string") return null;
+        var m = s.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2}),\s*(\d{4})/);
+        if(!m) return null;
+        return new Date(Number(m[3]), HUD_MONTHS[m[1]], Number(m[2])).getTime();
+      }
+      function dateTierForStr(s, done){
+        var t = parseDateString(s);
+        if(t === null) return "";
+        return dueTierForTime(t, done);
+      }
+      /* The clear date line(s) shown in every quest face's meta area:
+         "Due: <deadline>" and/or "Target: <target>" (Due first), each line
+         urgency-colored by its own date via the data-due-ts repaint path.
+         The repeatable quest instead reads "Ongoing — no deadline";
+         dateless quests render nothing. */
+      function dateLinesHTML(q){
+        if(q.repeatable) return '<div class="date-lines"><div class="date-ongoing">Ongoing — no deadline</div></div>';
+        var done = !!state.done[q.id];
+        var lines = "";
+        [["deadline","Due:"],["target","Target:"]].forEach(function(pair){
+          var val = q[pair[0]];
+          if(!val) return;
+          var t = parseDateString(val);
+          var cls = dateTierForStr(val, done);
+          lines += '<div class="date-line"><span class="'+cls+'" data-due-ts="'+t+'" data-due-q="'+q.id+'">'+pair[1]+' '+val+'</span></div>';
+        });
+        if(!lines) return "";
+        return '<div class="date-lines">'+lines+'</div>';
+      }
+      /* Compact stacked Due/Target lines for the Roster / Report date cells. */
+      function dateCellHTML(q){
+        if(q.repeatable) return '<span class="date-ongoing">Ongoing — no deadline</span>';
+        var done = !!state.done[q.id];
+        var parts = [];
+        [["deadline","Due:"],["target","Target:"]].forEach(function(pair){
+          var val = q[pair[0]];
+          if(!val) return;
+          var t = parseDateString(val);
+          var cls = dateTierForStr(val, done);
+          parts.push('<span class="date-cell-line '+cls+'" data-due-ts="'+t+'" data-due-q="'+q.id+'">'+pair[1]+' '+dateShortStr(val)+'</span>');
+        });
+        return parts.length ? parts.join("") : "—";
       }
       /* Due-date urgency: whole days from the viewer's local today to the
          quest's date, recomputed on every render/update. Open quests heat up
@@ -1858,11 +1932,11 @@
           + '<div class="dc-check" aria-hidden="true">✓</div>'
           + '<div class="dc-pos '+q.kind+'">'+kindTag(q)+'</div>'
           + '<div class="dc-main"><div class="dc-title">'+q.title+(isNewQuest(q) ? newFlagHTML() : '')+(isQuickQuest(q) ? quickFlagHTML() : '')+'</div>'
-          + '<div class="dc-meta">'+'<span class="dc-mplayer own-'+q.player+'">'+playerName(q.player)+' · </span>'+(q.deadline ? '<span class="dc-mdue '+dueTier(q)+'" data-due-for="'+q.id+'">⏰ '+dueShort(q)+' · </span>' : '')+extra+'</div>'
+          + '<div class="dc-meta">'+'<span class="dc-mplayer own-'+q.player+'">'+playerName(q.player)+' · </span>'+(q.deadline ? '<span class="dc-mdue '+dueTier(q)+'" data-due-for="'+q.id+'">⏰ '+dueShort(q)+' · </span>' : '')+(q.target ? '<span class="dc-mdue '+dateTierForStr(q.target, !!state.done[q.id])+'" data-due-ts="'+parseDateString(q.target)+'" data-due-q="'+q.id+'">🎯 Target '+dateShortStr(q.target)+' · </span>' : '')+(q.repeatable ? '<span class="dc-mdue">Ongoing — no deadline · </span>' : '')+extra+'</div>'
           + gate + '<div class="note-face-wrap" data-note-face-wrap="'+q.id+'">'+noteFaceHTML(q.id)+'</div></div>'
           + '<div class="dc-player own-'+q.player+'">'+playerName(q.player)+'</div>'
           + '<div class="dc-value">'+val+'</div>'
-          + '<div class="dc-due '+(q.deadline ? dueTier(q) : '')+'"'+(q.deadline ? ' data-due-for="'+q.id+'"' : '')+'>'+(q.deadline ? dueShort(q) : "—")+'</div>'
+          + '<div class="dc-due">'+dateCellHTML(q)+'</div>'
           + (q.repeatable
               ? '<div class="dc-actions"><button class="claim-btn small" type="button" data-claim="'+q.id+'" aria-pressed="false"><span>Claim +$10</span></button>'
                 + '<button class="undo-one-btn small" type="button" data-undo-one="'+q.id+'" hidden disabled><span>Undo one −$10</span></button></div>'
@@ -1913,10 +1987,49 @@
       function renderDepth(){
         var html = "";
         LIST_GROUPS.forEach(function(g){
-          html += '<div class="dc-group"><div class="dc-group-head"><span class="dc-group-name">'+g.name+'</span><span class="dc-group-prog" data-prog="roster:'+g.key+'"></span></div>'
+          html += '<div class="dc-group" data-group="'+g.key+'"><div class="dc-group-head"><span class="dc-group-name">'+g.name+'</span><span class="dc-group-prog" data-prog="roster:'+g.key+'"></span></div>'
             + (g.jackpot ? rosterJackpotHTML() : listGroupQuests(g).map(depthHTML).join("")) + '</div>';
         });
+        /* Claimed quests gather here instead of sitting in their section
+           groups — collapsed by default; syncRosterGrouping() moves the
+           rows in and out as claims change. */
+        html += '<div class="dc-group dc-group-completed" id="completedGroup" hidden>'
+          + '<button type="button" class="dc-group-head dc-completed-head" data-completed-toggle aria-expanded="false"><span class="dc-group-name" id="completedLabel">Completed (0)</span><span class="dc-completed-chev" id="completedChev">▸ Show</span></button>'
+          + '<div id="completedRows" hidden></div></div>';
         document.getElementById("depthList").innerHTML = html;
+      }
+      var rosterCompletedOpen = false;
+      /* Keep the Roster grouping honest after every state change: claimed
+         quests (except the repeatable one, which never moves) live in the
+         Completed group at the bottom; undoing a claim sends the row back
+         to its normal group. Rows are moved as live DOM nodes, so open
+         Details and note editors survive the move. A section group with
+         no open quests left hides its header. */
+      function syncRosterGrouping(){
+        var completedRowsEl = document.getElementById("completedRows");
+        var completedGroup = document.getElementById("completedGroup");
+        if(!completedRowsEl || !completedGroup) return;
+        var count = 0;
+        LIST_GROUPS.forEach(function(g){
+          if(g.jackpot) return;
+          var home = document.querySelector('[data-group="'+g.key+'"]');
+          listGroupQuests(g).forEach(function(q){
+            var row = document.getElementById("depth-"+q.id);
+            if(!row) return;
+            var claimed = !q.repeatable && !!state.done[q.id];
+            if(claimed){ completedRowsEl.appendChild(row); count++; }
+            else if(home){ home.appendChild(row); }
+          });
+          if(home) home.hidden = !home.querySelector(".dc-row");
+        });
+        completedGroup.hidden = count === 0;
+        var label = document.getElementById("completedLabel");
+        if(label) label.textContent = "Completed ("+count+")";
+        completedRowsEl.hidden = !rosterCompletedOpen;
+        var chev = document.getElementById("completedChev");
+        if(chev) chev.textContent = rosterCompletedOpen ? "▾ Hide" : "▸ Show";
+        var toggle = completedGroup.querySelector("[data-completed-toggle]");
+        if(toggle) toggle.setAttribute("aria-expanded", rosterCompletedOpen ? "true" : "false");
       }
 
       /* ================= RENDER — SEASON REPORT (read-only) ================= */
@@ -1925,13 +2038,13 @@
       function repHTML(q){
         var val = q.value>0 ? "$"+q.value : (q.player==="jeff" ? "+$5 bank" : "Key item");
         if(q.repeatable) val = "$10 ea";
-        var sub = '<span class="own-'+q.player+'">'+playerName(q.player)+'</span>' + (q.deadline ? ' · ⏰ <span class="'+dueTier(q)+'" data-due-for="'+q.id+'">'+dueShort(q)+'</span>' : "") + (q.repeatable ? " · per application" : "");
+        var sub = '<span class="own-'+q.player+'">'+playerName(q.player)+'</span>' + (q.deadline ? ' · ⏰ <span class="'+dueTier(q)+'" data-due-for="'+q.id+'">'+dueShort(q)+'</span>' : "") + (q.target ? ' · 🎯 Target <span class="'+dateTierForStr(q.target, !!state.done[q.id])+'" data-due-ts="'+parseDateString(q.target)+'" data-due-q="'+q.id+'">'+dateShortStr(q.target)+'</span>' : "") + (q.repeatable ? " · Ongoing — no deadline · per application" : "");
         return '<div class="rep-row'+(q.kind==="boss"?" boss":"")+'" id="rep-'+q.id+'">'
           + '<div class="rep-mark" aria-hidden="true">✓</div>'
           + '<div class="rep-main"><div class="rep-title">'+q.title+(isNewQuest(q) ? newFlagHTML() : '')+(isQuickQuest(q) ? quickFlagHTML() : '')+'</div><div class="rep-sub">'+sub+'</div></div>'
           + '<div class="rep-owner own-'+q.player+'">'+playerName(q.player)+'</div>'
           + '<div class="rep-value">'+val+'</div>'
-          + '<div class="rep-due '+(q.deadline ? dueTier(q) : '')+'"'+(q.deadline ? ' data-due-for="'+q.id+'"' : '')+'>'+(q.deadline ? dueShort(q) : "—")+'</div>'
+          + '<div class="rep-due">'+dateCellHTML(q)+'</div>'
           + '</div>';
       }
       function repJackpotHTML(){
@@ -2099,6 +2212,7 @@
           var rrow = document.getElementById("rep-"+q.id);
           if(rrow) rrow.classList.toggle("done", q.repeatable ? state.extraApps>0 : done);
         });
+        syncRosterGrouping();
         renderHud();
         refreshDueColors();
         /* Keep Roster note face blocks + note sections in step with the current
@@ -2428,10 +2542,18 @@
       function hudIsLocked(q){ return !!q.gate && !state.done[q.gate]; }
       var HUD_MONTHS = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
       function hudDeadlineTime(q){
-        if(!q.deadline) return null;
-        var m = q.deadline.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2}),\s*(\d{4})/);
-        if(!m) return null;
-        return new Date(Number(m[3]), HUD_MONTHS[m[1]], Number(m[2])).getTime();
+        if(!q) return null;
+        return parseDateString(q.deadline);
+      }
+      function hudTargetTime(q){
+        if(!q) return null;
+        return parseDateString(q.target);
+      }
+      /* NEXT UP works to the operative date: the target when a quest has
+         one, otherwise its deadline. */
+      function hudOperativeTime(q){
+        var t = hudTargetTime(q);
+        return t !== null ? t : hudDeadlineTime(q);
       }
       function hudTag(q){
         if(q.kind==="boss") return q.gate ? "Co-op Boss" : "Boss Battle";
@@ -2504,6 +2626,7 @@
           + '<div class="medallion'+(isBoss?" bossMedal":"")+(locked?" lockedMedal":"")+(hudPopId===q.id?" pop":"")+'" aria-hidden="true">'+medal+'</div>'
           + '<div class="mission-main"><div class="mission-title">'+q.title+(isNewQuest(q) ? newFlagHTML() : '')+(isQuickQuest(q) ? quickFlagHTML() : '')+'</div>'
           + '<div class="mission-sub"><span class="rewardBig">'+hudRewardText(q, done)+'</span>'+tags+'</div>'
+          + dateLinesHTML(q)
           + noteFaceHTML(q.id)
           + '<button type="button" class="hud-details-btn" data-hud-details="'+q.id+'" aria-expanded="'+(open?"true":"false")+'">Details '+(open?"▴":"▾")+'</button>'
           + '<div class="hud-details'+(open?" open":"")+'">'+hudDetailsBody(q)+'</div>'
@@ -2531,12 +2654,13 @@
           + noteSectionHTML("jackpot")
           + '</div></div></article>';
       }
-      /* NEXT UP deadline crunch: an open quest whose deadline is overdue
+      /* NEXT UP deadline crunch: an open quest whose operative date
+         (its target when it has one, otherwise its deadline) is overdue
          or due within the next 7 days (viewer-local date, same whole-day
          math as the urgency colors in dueTierForTime) jumps ahead of
          everything else — dateless quests and the usual layer order
-         included. Inside the urgent group, soonest deadline first, with
-         quests sharing a deadline resolved by quest-list order. When no
+         included. Inside the urgent group, soonest operative date first, with
+         quests sharing a date resolved by quest-list order. When no
          open quest is in the urgent window, NEXT UP falls back to the
          board's layers, not raw deadline order.
          Dad runs on a fixed work order first: the contributor account comes
@@ -2562,7 +2686,7 @@
       };
       var HUD_LAYER = { zero:0, setup:1, season:2 };
       function hudDaysUntil(q){
-        var t = hudDeadlineTime(q);
+        var t = hudOperativeTime(q);
         if(t===null) return null;
         var now = new Date();
         var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -2581,7 +2705,7 @@
           var ua = hudIsUrgent(a), ub = hudIsUrgent(b);
           if(ua !== ub) return ua ? -1 : 1;
           if(ua && ub){
-            var uta = hudDeadlineTime(a), utb = hudDeadlineTime(b);
+            var uta = hudOperativeTime(a), utb = hudOperativeTime(b);
             if(uta !== utb) return uta - utb;
             return QUESTS.indexOf(a) - QUESTS.indexOf(b);
           }
@@ -2645,7 +2769,7 @@
             desc = document.getElementById("nextupDesc"), rew = document.getElementById("nextupReward"),
             tag = document.getElementById("nextupTag"), btn = document.getElementById("nextupBtn"),
             nuDetails = document.getElementById("nextupDetails"), nuBtn = document.getElementById("nextupDetailsBtn"),
-            nuNote = document.getElementById("nextupNote");
+            nuNote = document.getElementById("nextupNote"), nuDates = document.getElementById("nextupDates");
         if(!label || !title) return;
         label.innerHTML = pName==="Matthew" ? "Your Next Mission" : '<span class="own-'+key+'">'+pName+'</span>\'s Next Mission';
         if(!nx){
@@ -2653,6 +2777,7 @@
           desc.textContent = "Nothing open for "+pName+" right now. Switch players from the name up top, or check the Roster tab.";
           rew.textContent = "—"; tag.textContent = "Cleared";
           btn.style.display = "none";
+          if(nuDates) nuDates.innerHTML = "";
           if(nuNote) nuNote.innerHTML = "";
           if(nuDetails) nuDetails.innerHTML = "";
           if(nuBtn) nuBtn.style.display = "none";
@@ -2664,6 +2789,7 @@
           if(isNewQuest(nx)){ var nf = document.createElement("span"); nf.className = "nextup-new"; nf.textContent = "★ NEW"; title.appendChild(nf); }
           if(isQuickQuest(nx)){ var qf = document.createElement("span"); qf.className = "nextup-quick"; qf.textContent = "⚡ QUICK — NO ESSAY"; title.appendChild(qf); }
           desc.textContent = nx.desc;
+          if(nuDates) nuDates.innerHTML = dateLinesHTML(nx);
           rew.textContent = nx.player==="jeff" ? "Banks +$5"
             : (nx.kind==="boss" && state.bank>0 ? "$"+nx.value+" + $"+state.bank+" bank = $"+(nx.value+state.bank)
             : (nx.repeatable ? "+$10" : (nx.value>0 ? "+$"+nx.value : "Unlocks the season")));
@@ -2740,6 +2866,12 @@
         }
         var w = e.target.closest("[data-boss-week]");
         if(w) hudGoBoss(w.getAttribute("data-boss-week"));
+      });
+      /* Roster Completed group — tappable header expands/collapses the list */
+      document.addEventListener("click", function(e){
+        if(!e.target.closest) return;
+        var t = e.target.closest("[data-completed-toggle]");
+        if(t){ rosterCompletedOpen = !rosterCompletedOpen; syncRosterGrouping(); }
       });
 
       /* ================= VIEW TABS ================= */
