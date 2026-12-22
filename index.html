@@ -580,6 +580,31 @@
       .conf-mini-head{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
       .conf-mini-row{font-size:13px;line-height:1.45;color:#cfddf2;margin-top:7px}
       .conf-mini-row .jp-status{margin-left:7px;vertical-align:middle}
+      /* ---------- scholarship applications ledger (Report) ---------- */
+      .app-group{margin-top:14px}
+      .app-row{padding:10px;border-bottom:1px solid var(--line-soft)}
+      .app-row:last-of-type{border-bottom:none}
+      .app-row:nth-child(even){background:rgba(255,255,255,.018)}
+      .app-name{font-size:14.5px;font-weight:700;line-height:1.35;color:var(--ink)}
+      .app-meta{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+      .app-meta a{color:var(--cyan);font-weight:700;text-decoration:none;word-break:break-word}
+      .app-meta a:hover{text-decoration:underline;text-underline-offset:3px}
+      .app-status-row{margin-top:7px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+      .app-status{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#060d18}
+      .app-status.is-submitted{color:#bdeaff;border-color:#2b5a86;background:#082238}
+      .app-status.is-won{color:var(--green-ink);background:var(--green-light);border-color:var(--green-dark)}
+      .app-status.is-notselected{color:#ffd9dc;border-color:#6e2430;background:#230a0e}
+      .app-note-line{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.45}
+      .record-btn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:5px;padding:5px 10px;font-weight:700;font-size:12px}
+      .record-btn:hover{border-color:var(--cyan);color:#c9ecff}
+      .app-empty{padding:10px;font-size:13.5px;color:var(--muted)}
+      @media print{
+        .app-group{background:#fff;border-color:#999}
+        .app-name{color:#000}
+        .app-meta,.app-note-line{color:#333}
+        .app-status{color:#333 !important;background:#eee !important;border-color:#999 !important}
+        .record-btn{display:none !important}
+      }
       /* ---------- jackpot claim modal ---------- */
       .jackpot-modal .jp-card{text-align:left;max-width:460px}
       .jackpot-modal .jp-card h2{text-align:left}
@@ -775,6 +800,11 @@
           <p class="conf-note">Real scholarship money — kept separate from the game pot, Party Bonus Bank, and quest values above.</p>
         </div>
         <div id="repList"></div>
+        <div class="rep-group app-group" id="applicationsSection">
+          <div class="rep-group-head"><span>Scholarship Applications</span><span class="rp" id="appTotalsHead"></span></div>
+          <div id="applicationsList"></div>
+          <p class="conf-note">Every scholarship application in one place — due dates, submitted dates, results, and links.</p>
+        </div>
         <p class="dc-note">Boss deadlines are game days. The FAFSA is a co-op boss: it only clears once Dad's parent section is signed.</p>
       </section>
 
@@ -858,6 +888,70 @@
           <div class="jp-actions">
             <button type="submit" class="jp-submit" id="jpSubmit">Claim +$25</button>
             <button type="button" class="jp-cancel" id="jpCancel">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="player-modal jackpot-modal" id="appClaimModal" role="dialog" aria-modal="true" aria-labelledby="appClaimModalTitle">
+      <div class="pm-card jp-card">
+        <div class="k">Individual Scholarship Application</div>
+        <h2 id="appClaimModalTitle">Claim +$10</h2>
+        <p>Record the application this claim is for — it will appear in the Scholarship Applications ledger on the Report tab.</p>
+        <form class="jp-form" id="appClaimForm" novalidate>
+          <div class="jp-field">
+            <label for="aeName">Scholarship Name</label>
+            <input type="text" id="aeName" autocomplete="off" placeholder="e.g. Elks Most Valuable Student Scholarship" />
+          </div>
+          <div class="jp-field">
+            <label for="aeSponsor">Sponsor / Organization (Optional)</label>
+            <input type="text" id="aeSponsor" autocomplete="off" placeholder="e.g. Elks National Foundation" />
+          </div>
+          <div class="jp-field">
+            <label for="aeLink">Link (Optional)</label>
+            <input type="text" id="aeLink" autocomplete="off" placeholder="https://…" />
+          </div>
+          <div class="jp-field">
+            <label for="aeDate">Date Submitted</label>
+            <input type="date" id="aeDate" />
+          </div>
+          <div class="jp-error" id="aeError" role="alert"></div>
+          <div class="jp-actions">
+            <button type="submit" class="jp-submit" id="aeSubmit">Claim +$10</button>
+            <button type="button" class="jp-cancel" id="aeCancel">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="player-modal jackpot-modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
+      <div class="pm-card jp-card">
+        <div class="k">Scholarship Applications</div>
+        <h2 id="resultModalTitle">Record Result</h2>
+        <p id="resAppName" style="font-weight:700;color:var(--ink)"></p>
+        <form class="jp-form" id="resultForm" novalidate>
+          <div class="jp-field">
+            <label for="resResult">Result</label>
+            <select id="resResult">
+              <option value="pending">Still Pending</option>
+              <option value="won">Won</option>
+              <option value="not-selected">Not Selected</option>
+            </select>
+          </div>
+          <div class="jp-field" id="resAmountField">
+            <label for="resAmount">Amount ($)</label>
+            <input type="number" id="resAmount" min="1" step="1" inputmode="numeric" placeholder="1000" />
+          </div>
+          <div class="jp-field">
+            <label for="resDate">Date</label>
+            <input type="date" id="resDate" />
+          </div>
+          <div class="jp-field">
+            <label for="resNote">Note (Optional)</label>
+            <input type="text" id="resNote" autocomplete="off" placeholder="Optional note" />
+          </div>
+          <div class="jp-error" id="resError" role="alert"></div>
+          <div class="jp-actions">
+            <button type="submit" class="jp-submit" id="resSubmit">Save Result</button>
+            <button type="button" class="jp-cancel" id="resCancel">Cancel</button>
           </div>
         </form>
       </div>
@@ -1267,7 +1361,89 @@
         }).join("");
         return '<div class="conf-mini"><div class="conf-mini-head">Confirmed Scholarships</div>' + rows + '</div>';
       }
-      var state = { done:{}, extraApps:0, jackpot:0, bank:0, bankSpentTotal:0, muted:false, notes:{}, confirmed:seedConfirmedList(), jackpotHistory:[] };
+      /* ---- Scholarship Applications ledger (Report tab) ----
+         Curated rows in deadline order, each tracking one board quest.
+         boss-iugen is intentionally absent — it is the same IU application
+         as boss-iu, covered by that single row. FAFSA quests are not
+         scholarship applications and have no rows here. */
+      var SCHOLARSHIP_APPS = [
+        { name:"Sallie Mae $2,000 No-Essay Scholarship", questId:"ss-sallie-mae", due:"Nov 30, 2026", link:"https://www.sallie.com/scholarships/no-essay/referral", linkLabel:"sallie.com/scholarships/no-essay/referral", submittedDate:"2026-11-30" },
+        { name:"Appily $1,000 Easy Money Scholarship", questId:"ss-appily", due:"Nov 30, 2026", link:"https://www.appily.com/scholarships/easy-money-scholarship", linkLabel:"appily.com/scholarships/easy-money-scholarship", submittedDate:"" },
+        { name:"Bold.org \u201CBe Bold\u201D $25,000 No-Essay Scholarship", questId:"ss-bold", due:"Nov 30, 2026", link:"https://bold.org/scholarships/the-be-bold-no-essay-scholarship/", linkLabel:"bold.org/scholarships/the-be-bold-no-essay-scholarship", submittedDate:"" },
+        { name:"Honor Society High School Achiever Scholarship", questId:"ss-honor-society", due:"Dec 28, 2026", link:"https://www.honorsociety.org/high-school-achiever-scholarship", linkLabel:"honorsociety.org/high-school-achiever-scholarship", submittedDate:"" },
+        { name:"NineStar Connect Scholarship", questId:"ss-ninestar", due:"Jan 22, 2027", link:"https://www.ninestarconnect.com/scholarship", linkLabel:"ninestarconnect.com/scholarship", submittedDate:"" },
+        { name:"IU Scholarships General Application", questId:"boss-iu", due:"Nov 15, 2026", link:"https://one.iu.edu", linkLabel:"One.IU \u2192 IU Scholarships", submittedDate:"2026-11-15" },
+        { name:"IUIN-Luddy On-Campus Housing Scholarship", questId:"ss-luddy-housing", due:"Feb 1, 2027", link:"https://one.iu.edu", linkLabel:"One.IU \u2192 IU Scholarships", submittedDate:"" },
+        { name:"CICF Collaborative Application", questId:"boss-cicf", due:"Feb 1, 2027", link:"https://www.cicf.org/scholarships", linkLabel:"cicf.org/scholarships", submittedDate:"" },
+        { name:"HSEF Scholarships", questId:"boss-hsef", due:"Mar 4, 2027", link:"https://www.hsefoundation.org/scholarships", linkLabel:"hsefoundation.org/scholarships", submittedDate:"" }
+      ];
+      function appResultKeyForEntry(idx){ return "appEntry-" + idx; }
+      function appResultFor(key){
+        if(!key || !state.appResults || typeof state.appResults !== "object") return null;
+        var r = state.appResults[key];
+        return (r && typeof r === "object") ? r : null;
+      }
+      function appHref(raw){
+        var s = String(raw == null ? "" : raw).trim();
+        if(!s) return "";
+        if(/^https?:\/\//i.test(s)) return s;
+        return "https://" + s;
+      }
+      function appStatusHTML(isSubmitted, submittedDateIso, result){
+        if(!isSubmitted) return '<span class="app-status">Not Yet Submitted</span>';
+        var base = "Submitted";
+        if(submittedDateIso) base += " \u2014 " + fmtConfirmedDate(submittedDateIso);
+        var html = '<span class="app-status is-submitted">' + escapeHTML(base) + '</span>';
+        if(!result || result.result === "pending"){
+          html += '<span class="app-status">Result Pending</span>';
+        } else if(result.result === "won"){
+          var won = "Won \u2014 " + fmtMoney(result.amount);
+          if(result.date) won += " \u2014 " + fmtConfirmedDate(result.date);
+          html += '<span class="app-status is-won">' + escapeHTML(won) + '</span>';
+        } else if(result.result === "not-selected"){
+          var ns = "Not Selected";
+          if(result.date) ns += " \u2014 " + fmtConfirmedDate(result.date);
+          html += '<span class="app-status is-notselected">' + escapeHTML(ns) + '</span>';
+        } else {
+          html += '<span class="app-status">Result Pending</span>';
+        }
+        return html;
+      }
+      function renderApplicationsUI(){
+        var listEl = document.getElementById("applicationsList");
+        if(!listEl) return;
+        var submittedCount = 0;
+        var rows = [];
+        SCHOLARSHIP_APPS.forEach(function(app){
+          var isSubmitted = !!(state.done && state.done[app.questId]);
+          if(isSubmitted) submittedCount++;
+          var result = appResultFor(app.questId);
+          var meta = "Due " + app.due;
+          var linkHtml = app.link ? ' \u00B7 <a href="' + escapeHTML(app.link) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(app.linkLabel || app.link) + ' \u2197</a>' : "";
+          var noteHtml = (isSubmitted && result && result.note) ? '<div class="app-note-line">' + escapeHTML(result.note) + '</div>' : "";
+          var btnHtml = isSubmitted ? '<button type="button" class="record-btn" data-record-result="' + escapeHTML(app.questId) + '" data-record-name="' + escapeHTML(app.name) + '">Record Result</button>' : "";
+          rows.push('<div class="app-row"><div class="app-name">' + escapeHTML(app.name) + '</div><div class="app-meta">' + escapeHTML(meta) + linkHtml + '</div><div class="app-status-row">' + appStatusHTML(isSubmitted, isSubmitted ? app.submittedDate : "", result) + btnHtml + '</div>' + noteHtml + '</div>');
+        });
+        var entries = Array.isArray(state.appEntries) ? state.appEntries : [];
+        entries.forEach(function(entry, idx){
+          submittedCount++;
+          var key = appResultKeyForEntry(idx);
+          var result = appResultFor(key);
+          var metaParts = [];
+          if(entry.date) metaParts.push("Submitted " + fmtConfirmedDate(entry.date));
+          else metaParts.push("Submitted");
+          if(entry.sponsor) metaParts.push(escapeHTML(entry.sponsor));
+          var linkHtml2 = entry.link ? ' \u00B7 <a href="' + escapeHTML(appHref(entry.link)) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(entry.link) + ' \u2197</a>' : "";
+          var noteHtml2 = (result && result.note) ? '<div class="app-note-line">' + escapeHTML(result.note) + '</div>' : "";
+          var btnHtml2 = '<button type="button" class="record-btn" data-record-result="' + escapeHTML(key) + '" data-record-name="' + escapeHTML(entry.name) + '">Record Result</button>';
+          rows.push('<div class="app-row"><div class="app-name">' + escapeHTML(entry.name) + '</div><div class="app-meta">' + metaParts.join(" \u00B7 ") + linkHtml2 + '</div><div class="app-status-row">' + appStatusHTML(true, entry.date || "", result) + btnHtml2 + '</div>' + noteHtml2 + '</div>');
+        });
+        var total = SCHOLARSHIP_APPS.length + entries.length;
+        var headEl = document.getElementById("appTotalsHead");
+        if(headEl) headEl.textContent = total ? (submittedCount + " of " + total + " submitted") : "";
+        listEl.innerHTML = rows.length ? rows.join("") : '<div class="app-empty">No scholarship applications yet.</div>';
+      }
+      var state = { done:{}, extraApps:0, jackpot:0, bank:0, bankSpentTotal:0, muted:false, notes:{}, confirmed:seedConfirmedList(), jackpotHistory:[], appEntries:[], appResults:{} };
       var byId = {};
       QUESTS.forEach(function(q){ byId[q.id]=q; });
       function cleanCount(v){ var n = Number(v); return (isFinite(n) && n > 0) ? Math.floor(n) : 0; }
@@ -1284,9 +1460,19 @@
         var jackpotHistory = (state.jackpotHistory || []).map(function(h){
           return { confirmedId:h.confirmedId, created:h.created === true };
         });
-        return { done:state.done, extraApps:state.extraApps, jackpot:state.jackpot,
+        var appEntries = (state.appEntries || []).map(function(e){
+          return { name:e.name || "", sponsor:e.sponsor || "", link:e.link || "", date:e.date || "" };
+        });
+        var appResults = {};
+        if(state.appResults && typeof state.appResults === "object"){
+          Object.keys(state.appResults).forEach(function(k){
+            var r = state.appResults[k];
+            if(r && typeof r === "object") appResults[k] = { result:r.result || "pending", amount:Number(r.amount) || 0, date:r.date || "", note:r.note || "" };
+          });
+        }
+        return { done:state.done, extraApps:appEntries.length, jackpot:state.jackpot,
           bank:state.bank, bankSpentTotal:state.bankSpentTotal, muted:state.muted, bankPaid:bankPaid, notes:notes,
-          confirmed:confirmed, jackpotHistory:jackpotHistory };
+          confirmed:confirmed, jackpotHistory:jackpotHistory, appEntries:appEntries, appResults:appResults };
       }
       function saveState(){
         try{
@@ -1296,7 +1482,7 @@
       }
       function cleanStateData(data){
         /* Validate an incoming state object (local cache or server) into a clean one — corrupted fields fall back to $0 defaults. */
-        var next = { done:{}, extraApps:0, jackpot:0, bank:0, bankSpentTotal:0, muted:false, bankPaid:{}, notes:{}, confirmed:seedConfirmedList(), jackpotHistory:[] };
+        var next = { done:{}, extraApps:0, jackpot:0, bank:0, bankSpentTotal:0, muted:false, bankPaid:{}, notes:{}, confirmed:seedConfirmedList(), jackpotHistory:[], appEntries:[], appResults:{} };
         if(!data || typeof data !== "object") return next;
         if(data.done && typeof data.done === "object"){
           Object.keys(data.done).forEach(function(id){ if(byId[id] && data.done[id]) next.done[id] = true; });
@@ -1343,14 +1529,55 @@
             if(h && typeof h.confirmedId === "string" && h.confirmedId) next.jackpotHistory.push({ confirmedId:h.confirmedId, created:h.created === true });
           });
         }
+        /* Individual application entries: initialize when absent so older
+           saved state keeps working. When the list is present, extraApps
+           always equals its length. */
+        if(Array.isArray(data.appEntries)){
+          next.appEntries = [];
+          data.appEntries.forEach(function(e){
+            if(!e || typeof e !== "object") return;
+            var nm2 = typeof e.name === "string" ? e.name.trim() : "";
+            if(!nm2) return;
+            var dval2 = typeof e.date === "string" ? e.date : "";
+            next.appEntries.push({
+              name:nm2,
+              sponsor:typeof e.sponsor === "string" ? e.sponsor.trim() : "",
+              link:typeof e.link === "string" ? e.link.trim() : "",
+              date:/^\d{4}-\d{2}-\d{2}/.test(dval2) ? dval2.slice(0, 10) : ""
+            });
+          });
+          next.extraApps = next.appEntries.length;
+        } else {
+          next.appEntries = [];
+          next.extraApps = 0;
+        }
+        if(data.appResults && typeof data.appResults === "object"){
+          next.appResults = {};
+          Object.keys(data.appResults).forEach(function(k){
+            if(!(byId[k] || /^appEntry-\d+$/.test(k))) return;
+            var r = data.appResults[k];
+            if(!r || typeof r !== "object") return;
+            var res = (r.result === "won" || r.result === "not-selected" || r.result === "pending") ? r.result : "pending";
+            var dval3 = typeof r.date === "string" ? r.date : "";
+            next.appResults[k] = {
+              result:res,
+              amount:cleanCount(r.amount),
+              date:/^\d{4}-\d{2}-\d{2}/.test(dval3) ? dval3.slice(0, 10) : "",
+              note:typeof r.note === "string" ? r.note.trim() : ""
+            };
+          });
+        }
         return next;
       }
       function applyStateData(next){
-        state.done = next.done; state.extraApps = next.extraApps; state.jackpot = next.jackpot;
+        state.done = next.done; state.jackpot = next.jackpot;
+        state.appEntries = Array.isArray(next.appEntries) ? next.appEntries : [];
+        state.extraApps = state.appEntries.length;
         state.bank = next.bank; state.bankSpentTotal = next.bankSpentTotal; state.muted = next.muted;
         state.notes = next.notes || {};
         state.confirmed = Array.isArray(next.confirmed) ? next.confirmed : seedConfirmedList();
         state.jackpotHistory = Array.isArray(next.jackpotHistory) ? next.jackpotHistory : [];
+        state.appResults = (next.appResults && typeof next.appResults === "object") ? next.appResults : {};
         QUESTS.forEach(function(q){ q._bankPaid = next.bankPaid[q.id] || 0; });
       }
       function loadState(){
@@ -2115,9 +2342,11 @@
         if(s) s.textContent = label; else btn.textContent = label;
       }
       function update(){
+        if(Array.isArray(state.appEntries)) state.extraApps = state.appEntries.length;
         var earned = calcEarned();
         document.getElementById("earnedTop").textContent = "$"+earned;
         renderConfirmedUI();
+        renderApplicationsUI();
         document.getElementById("bankTop").textContent = "$"+state.bank;
         var bankCardEl = document.getElementById("bankCard"); if(bankCardEl) bankCardEl.textContent = "$"+state.bank;
         document.getElementById("potText").textContent = "$"+earned+" of $"+POT;
@@ -2272,10 +2501,9 @@
         ac(); /* unlock audio on the tap */
         hudLastClaimed = qid;
         if(q.repeatable){
-          state.extraApps += 1;
-          play(q.sound);
-          toast("Application submitted — <span class='amt'>+$10</span> to Matthew · cash or Xbox");
-          update(); pushState("claim-repeatable", qid); return;
+          hudLastClaimed = null;
+          openAppClaimModal();
+          return;
         }
         if(!state.done[qid]){
           if(q.gate && !state.done[q.gate]){
@@ -2302,6 +2530,7 @@
           }
         } else {
           state.done[qid] = false;
+          if(state.appResults) delete state.appResults[qid];
           if(q.player === "jeff"){
             state.bank = Math.max(0, state.bank - 5);
             toast("Undone — $5 removed from the Party Bonus Bank");
@@ -2319,11 +2548,138 @@
       function undoOne(qid){
         var q = byId[qid]; if(!q || !q.repeatable) return;
         if(!player){ openPlayerModal(); return; }
-        if(state.extraApps <= 0) return;
-        state.extraApps = Math.max(0, state.extraApps - 1);
+        if(!Array.isArray(state.appEntries)) state.appEntries = [];
+        if(state.appEntries.length <= 0 && state.extraApps <= 0) return;
+        if(state.appEntries.length){
+          var removedIdx = state.appEntries.length - 1;
+          state.appEntries.pop();
+          if(state.appResults) delete state.appResults[appResultKeyForEntry(removedIdx)];
+        }
+        state.extraApps = state.appEntries.length;
         toast("One application claim removed — <span class='amt'>−$10</span>");
         update(); pushState("undo-one", qid);
       }
+      /* ---- Individual application claim flow: in-page form records WHAT
+         each repeatable claim was for, then applies the same +$10. ---- */
+      function openAppClaimModal(){
+        var modal = document.getElementById("appClaimModal");
+        if(!modal) return;
+        ["aeName","aeSponsor","aeLink"].forEach(function(id){ var f = document.getElementById(id); if(f) f.value = ""; });
+        var dateEl = document.getElementById("aeDate");
+        if(dateEl) dateEl.value = todayISO();
+        var err = document.getElementById("aeError"); if(err) err.textContent = "";
+        modal.classList.add("show");
+        var nameEl = document.getElementById("aeName");
+        if(nameEl) nameEl.focus();
+      }
+      function closeAppClaimModal(){
+        var modal = document.getElementById("appClaimModal");
+        if(modal) modal.classList.remove("show");
+      }
+      function submitAppClaim(){
+        var nameEl = document.getElementById("aeName");
+        var sponsorEl = document.getElementById("aeSponsor");
+        var linkEl = document.getElementById("aeLink");
+        var dateEl = document.getElementById("aeDate");
+        var err = document.getElementById("aeError");
+        var name = nameEl ? nameEl.value.trim() : "";
+        if(!name){ if(err) err.textContent = "Add the scholarship name — the claim cannot be submitted empty."; if(nameEl) nameEl.focus(); return; }
+        var sponsor = sponsorEl ? sponsorEl.value.trim() : "";
+        var link = linkEl ? linkEl.value.trim() : "";
+        var dateVal = dateEl && dateEl.value ? dateEl.value : todayISO();
+        ac();
+        if(!Array.isArray(state.appEntries)) state.appEntries = [];
+        state.appEntries.push({ name:name, sponsor:sponsor, link:link, date:dateVal });
+        state.extraApps = state.appEntries.length;
+        hudLastClaimed = "ss-individual";
+        closeAppClaimModal();
+        var q = byId["ss-individual"];
+        if(q) play(q.sound);
+        toast("Application submitted — <span class='amt'>+$10</span> to Matthew · cash or Xbox");
+        update(); pushState("claim-repeatable", "ss-individual");
+      }
+      (function wireAppClaimModal(){
+        var form = document.getElementById("appClaimForm");
+        if(form) form.addEventListener("submit", function(e){ e.preventDefault(); submitAppClaim(); });
+        var cancel = document.getElementById("aeCancel");
+        if(cancel) cancel.addEventListener("click", closeAppClaimModal);
+        var modal = document.getElementById("appClaimModal");
+        if(modal) modal.addEventListener("click", function(e){ if(e.target === modal) closeAppClaimModal(); });
+      })();
+      /* ---- Record Result flow (Report tab): saves into appResults only —
+         never touches the Confirmed Scholarships ledger or the Jackpot. ---- */
+      var currentResultKey = "";
+      function refreshResultAmountVisibility(){
+        var sel = document.getElementById("resResult");
+        var field = document.getElementById("resAmountField");
+        if(!sel || !field) return;
+        field.style.display = sel.value === "won" ? "" : "none";
+      }
+      function openResultModal(key, appName){
+        var modal = document.getElementById("resultModal");
+        if(!modal || !key) return;
+        currentResultKey = key;
+        var nameEl = document.getElementById("resAppName");
+        if(nameEl) nameEl.textContent = appName || "";
+        var existing = appResultFor(key);
+        var sel = document.getElementById("resResult");
+        if(sel) sel.value = existing ? existing.result : "pending";
+        var amt = document.getElementById("resAmount");
+        if(amt) amt.value = (existing && existing.amount) ? existing.amount : "";
+        var dateEl = document.getElementById("resDate");
+        if(dateEl) dateEl.value = (existing && existing.date) ? existing.date : todayISO();
+        var noteEl = document.getElementById("resNote");
+        if(noteEl) noteEl.value = (existing && existing.note) ? existing.note : "";
+        var err = document.getElementById("resError"); if(err) err.textContent = "";
+        refreshResultAmountVisibility();
+        modal.classList.add("show");
+        if(sel) sel.focus();
+      }
+      function closeResultModal(){
+        var modal = document.getElementById("resultModal");
+        if(modal) modal.classList.remove("show");
+        currentResultKey = "";
+      }
+      function submitResult(){
+        if(!currentResultKey) return;
+        if(!player){ openPlayerModal(); return; }
+        var sel = document.getElementById("resResult");
+        var amtEl = document.getElementById("resAmount");
+        var dateEl = document.getElementById("resDate");
+        var noteEl = document.getElementById("resNote");
+        var err = document.getElementById("resError");
+        var result = sel ? sel.value : "pending";
+        var amount = amtEl ? Number(amtEl.value) : 0;
+        if(result === "won" && (!isFinite(amount) || amount <= 0)){ if(err) err.textContent = "Add the amount won in dollars."; if(amtEl) amtEl.focus(); return; }
+        if(result !== "won") amount = 0;
+        var dateVal = dateEl && dateEl.value ? dateEl.value : todayISO();
+        var note = noteEl ? noteEl.value.trim() : "";
+        if(!state.appResults || typeof state.appResults !== "object") state.appResults = {};
+        state.appResults[currentResultKey] = { result:result, amount:amount, date:dateVal, note:note };
+        var key = currentResultKey;
+        closeResultModal();
+        toast("Result saved");
+        update(); pushState("app-result", key);
+      }
+      (function wireResultModal(){
+        var form = document.getElementById("resultForm");
+        if(form) form.addEventListener("submit", function(e){ e.preventDefault(); submitResult(); });
+        var cancel = document.getElementById("resCancel");
+        if(cancel) cancel.addEventListener("click", closeResultModal);
+        var modal = document.getElementById("resultModal");
+        if(modal) modal.addEventListener("click", function(e){ if(e.target === modal) closeResultModal(); });
+        var sel = document.getElementById("resResult");
+        if(sel) sel.addEventListener("change", refreshResultAmountVisibility);
+      })();
+      document.addEventListener("click", function(e){
+        if(!e.target.closest) return;
+        var rb = e.target.closest("[data-record-result]");
+        if(rb){
+          if(!player){ openPlayerModal(); return; }
+          openResultModal(rb.getAttribute("data-record-result"), rb.getAttribute("data-record-name") || "");
+          return;
+        }
+      });
       /* ---- Jackpot claim flow: in-page form (no browser dialogs) collects the award
          details for the Confirmed Scholarships ledger, then pays the same
          +$25 game bonus as before. A name that matches a ledger entry links
@@ -2512,6 +2868,7 @@
           state.done = {}; state.extraApps = 0; state.jackpot = 0;
           state.bank = 0; state.bankSpentTotal = 0; state.notes = {};
           state.confirmed = seedConfirmedList(); state.jackpotHistory = [];
+          state.appEntries = []; state.appResults = {};
           QUESTS.forEach(function(q){ q._bankPaid = 0; });
           confirmBox.hidden = true;
           resetBtn.hidden = false;
