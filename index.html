@@ -623,6 +623,14 @@
       .nextup-dates .date-lines{margin-top:0}
       .nextup-dates .date-line{font-size:14.5px;color:#cfddf2}
       .mission.done .mission-title{color:#93a9c4}
+      /* Open (unclaimed) quest titles step up ~3px so open work stands out;
+         claimed titles keep the base size. Covers the Play mission cards,
+         the NEXT UP card (via .nu-open, set only while it shows a quest),
+         and the Roster rows. The Jackpot bonus cards are not quests, so
+         they keep the base size too. */
+      .mission:not(.done):not(#mission-jackpot) .mission-title{font-size:18.5px}
+      .dc-row:not(.done):not(#depth-jackpot) .dc-title{font-size:16.5px}
+      .nextup h3.nu-open{font-size:clamp(27px,6.8vw,35px)}
       .mission.done .rewardBig{color:#b08d3e}
       .mission.done .kickoff,.mission.done .note-block,.mission.done .hud-details-btn{opacity:.72}
       .rep-row.done{opacity:.6}
@@ -2773,6 +2781,7 @@
         if(!label || !title) return;
         label.innerHTML = pName==="Matthew" ? "Your Next Mission" : '<span class="own-'+key+'">'+pName+'</span>\'s Next Mission';
         if(!nx){
+          title.classList.remove("nu-open");
           title.textContent = "All missions cleared 🏆";
           desc.textContent = "Nothing open for "+pName+" right now. Switch players from the name up top, or check the Roster tab.";
           rew.textContent = "—"; tag.textContent = "Cleared";
@@ -2785,6 +2794,7 @@
         } else {
           btn.style.display = "";
           if(nuBtn) nuBtn.style.display = "";
+          title.classList.add("nu-open");
           title.textContent = nx.title;
           if(isNewQuest(nx)){ var nf = document.createElement("span"); nf.className = "nextup-new"; nf.textContent = "★ NEW"; title.appendChild(nf); }
           if(isQuickQuest(nx)){ var qf = document.createElement("span"); qf.className = "nextup-quick"; qf.textContent = "⚡ QUICK — NO ESSAY"; title.appendChild(qf); }
